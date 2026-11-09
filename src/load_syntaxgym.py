@@ -113,7 +113,7 @@ def load_suite(suite_name):
                 "suite": suite_name, 
                 "item": item["item_number"], 
                 "version": letter, 
-                "context": before_critical
+                "context": before_critical,
                 "critical": critical_word,
             })
 
