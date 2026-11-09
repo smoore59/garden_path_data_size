@@ -103,7 +103,7 @@ def load_suite(suite_name):
 
             # sort the regions into before the critical word or the critical word
             before_critical = []
-            for reguion in conditions["regions"]: 
+            for region in condition["regions"]: 
                 if region["region_number"] < critical: 
                     before_critical.append(region["content"])
                 elif region["region_number"] == critical: 
