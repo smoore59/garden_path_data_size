@@ -116,6 +116,8 @@ def load_suite(suite_name):
                 "context": before_critical,
                 "critical": critical_word,
             })
+            
+    return sentences
 
 def load_all(): 
     """
