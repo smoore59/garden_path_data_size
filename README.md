@@ -50,6 +50,6 @@ The data is not included in this repo.
 I used generative AI (Claude) as an assistant for explanations and for help drafting and debugging code. 
 
 ### REFERENCES: 
-Futrell et al. (2019)
-Hu et al. (2020) 
-Wilcox et  al. (2025)
+- Futrell et al. (2019)
+- Hu et al. (2020) 
+- Wilcox et  al. (2025)
