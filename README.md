@@ -32,4 +32,14 @@ data/                         NOT COMMITTED
 models/                       
 results/ 
 
+GETTING THE DATA: 
+SyntaxGym test sentences (Hu et al., 2020): https://github.com/cpllab/syntactic-generalization
+BabyLM training data: https://osf.io/ad7qg/
 
+NOTE ON AI USE: 
+I used generative AI (Claude) for explanations and help drafting code. 
+
+REFERENCES: 
+Futrell et al. (2019)
+Hu et al. (2020) 
+Wilcox et  al. (2025)
