@@ -25,7 +25,7 @@ For each item, I plan to measure surprisal at the critical word and compute a ba
 **Models:** the same small GPT-2 style Transformer decoder model trained on 1M and 10M words of BabyLM, plus an untrained model as a baseline. 
 
 ## REPOSITORY STRUCTURE: 
-'''
+```
 src/ 
   load_syntaxgym.py           DONE - reads the SyntaxGym files and splits each sentence into context, critical word, and version 
   surprisal.py                IN PROGRESS - surprisal of the critical word for each sentence 
@@ -36,7 +36,7 @@ jobs/                         BlueHive job scripts
 data/                         NOT COMMITTED 
 models/                       not committed 
 results/                      goal - surprisal results and plots
-'''
+```
 
 ## GETTING THE DATA: 
 The data is not included in this repo. 
@@ -46,10 +46,10 @@ The data is not included in this repo.
 - **BabyLM training data:** https://osf.io/ad7qg/
   - Download the text data into `data/babylm/`
 
-## NOTE ON AI USE: 
+### NOTE ON AI USE: 
 I used generative AI (Claude) as an assistant for explanations and for help drafting and debugging code. 
 
-## REFERENCES: 
+### REFERENCES: 
 Futrell et al. (2019)
 Hu et al. (2020) 
 Wilcox et  al. (2025)
