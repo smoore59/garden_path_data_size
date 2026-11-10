@@ -51,7 +51,7 @@ VERSIONS = {
     },
 }
 
-def join_words(pieces): 
+def join_words(chunk): 
     """
     Joins a list of regions into one sentence. 
 
