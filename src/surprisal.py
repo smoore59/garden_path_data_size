@@ -7,7 +7,9 @@ To-do:
 load the model, load sentences with load_all() from load_syntaxgym.py, get surprisal for each sentence, compute basic effects, save results
 """
 
+import csv
 import math 
+import sys
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from load_syntaxgym import load_all
@@ -70,6 +72,7 @@ def get_all_surprisals(model, tokenizer, sentences):
     for s in sentences: 
         surprisal = critical_surprisal(model, tokenizer, s["context"], s["critical"])
         s["surprisal"] = surprisal
+    return sentences
 
 def compute_effects(results):
     """
@@ -81,29 +84,59 @@ def compute_effects(results):
     Returns:
         list of dict: one dict per item with A, B, C, D, basic effect, interaction
     """
-    pass  # TODO
+    # group the 4 versions of each item together 
+    items = {}
+    for s in results: 
+        key = (s["suite"], s["item"]) # suite + item
+        if key not in items: 
+            items[key] = {}
+        items[key][s["version"]] = s["surprisal"]
 
+    # compute the two effects for each item 
+    effects = [] 
+    for key in items: 
+        suite, item = key # unpack
+        v = items[key] # the 4 surprisals for this item
+        basic = v["A"] - v["B"]
+        interaction = (v["A"] - v["B"]) - (v["C"] - v["D"])
+        effects.append({
+            "suite": suite, 
+            "item": item, 
+            "A": v["A"], "B": v["B"], v["C"], v["D"], 
+            "basic_effect": basic, 
+            "interaction": interaction,
+        })
+        return effects
+
+def save_effects(effecys, out_file): 
+    """
+    Saves the item results to a CSV file. 
+
+    Args: 
+        effects (list of dict): from compute_effects()
+        out_file (str): where to save 
+    """
+    columns = ["suite", "item", "A", "B", "C", "D", "basic_effect", "interaction"]
+    with open(out_file, "w", newline="") as f: 
+        writer = csv.DictWriter(f, fieldnames=columns)
+        writer.writeheader() # first row: the column name
+        writer.writerows(effects) # one row per item
 
 if __name__ == "__main__":
+    # which model to run and where to save the results
+    model_name = sys.argv[1]
+    out_file = sys.argv[2]
+
+    # load the model and its tokenizer    
     tokenizer = AutoTokenizer.from_pretrained("gpt2")
     model = AutoModelForCausalLM.from_pretrained("gpt2")
 
+    # load the SyntaxGym sentences
     sentences = load_all()
     print("total sentences:", len(sentences))
+
+    # surprisal for every sentence, effects for every item, and save
     sentences = get_all_surprisals(model, tokenizer, sentences)
-    
-    # check: first 4 sentences should match the numbers from before (16.25, 12.52, 12.08, 12.33)
-    for s in sentences[:4]:
-        print(s["version"], round(s["surprisal"], 2), "|", s["context"], "|", s["critical"])
-
-    # check - how many tokens is each critical word
-    # for s in sentences:
-        # ids = tokenizer(" " + s["critical"])["input_ids"]
-        # if len(ids) > 1: 
-            # print(s["suite"], s["item"], s["version"], s["critical"], "->", len(ids), "tokens")
-    # print("done checking")
-
-    # see what the tokenizer does
-    # ids = tokenizer("The woman brought")["input_ids"]
-    # print("token ids:", ids)
-    # print("each token:", [tokenizer.decode(i) for i in ids])
+    effects = compute_effects(sentences)
+    save_effects(effects, out_file)
+    print("saved", len(effects), "items to", out_file)
