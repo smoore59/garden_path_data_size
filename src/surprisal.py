@@ -7,6 +7,9 @@ To-do:
 load the model, load sentences with load_all() from load_syntaxgym.py, get surprisal for each sentence, compute basic effects, save results
 """
 
+from transformers import AutoTokenizer, AutoModelForCausalLM
+from load_syntaxgym import load_all
+
 def critical_surprisal(model, tokenizer, context, critical):
     """
     Gets the surprisal of the critical word given the context.
@@ -37,4 +40,13 @@ def compute_effects(results):
 
 
 if __name__ == "__main__":
-    pass  # TODO: run on gpt2 and save results
+    tokenizer = AutoTokenizer.from_pretrained("gpt2")
+    model = AutoModelForCausalLM.from_pretrained("gpt2")
+
+    sentences = load_all()
+    print("total sentences:", len(sentences))
+
+    # see what the tokenizer does
+    ids = tokenizer("The woman brought")["input_ids"]
+    print("token ids:", ids)
+    print("each token:", [tokenizer.decode(i) for i in ids])
