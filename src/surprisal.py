@@ -23,7 +23,7 @@ def critical_surprisal(model, tokenizer, context, critical):
         critical (str): the critical word
 
     Returns:
-        float: surprisal
+        float: surprisal in bits
     """
     # turn the context into token ids
     context_ids = tokenizer(context)["input_ids"]
@@ -33,7 +33,7 @@ def critical_surprisal(model, tokenizer, context, critical):
 
     # create one input of a start token + the context + the critical word 
     input_ids = [tokenizer.bos_token_id] + context_ids + critical_ids
-    input_tensor = torch.tensor([input_ids]) # the model needs a tensor not just a list 
+    input_tensor = torch.tensor([input_ids]).to(model.device)  # put the input on the same device as the model (CPU or GPU)
 
     # give the input to the model; don't track gradients 
     with torch.no_grad(): 
@@ -43,9 +43,9 @@ def critical_surprisal(model, tokenizer, context, critical):
     # turn scores into log probabilities
     log_probs = torch.log_softmax(scores, dim=-1)
 
-    start = 1 + len(context_ids) # position of the first critical token (1 for the start token)
+    start = 1 + len(context_ids) # position of the first critical token (+1 for the start token)
     total = 0.0
-    for i in range(len(critical_ids)): # usually just 1 token, but some examples have 2 
+    for i in range(len(critical_ids)): # usually 1 token; two items have two-word critical regions ("broke down", "took off")
         position = start + i 
         token = critical_ids[i]
         # the guess for the position comes from the position right before it
@@ -54,6 +54,22 @@ def critical_surprisal(model, tokenizer, context, critical):
     # convert to bits so can do -log2 P(critical word | words before it)
     surprisal = -total / math.log(2)
     return surprisal 
+
+def get_all_surprisals(model, tokenizer, sentences):
+    """
+    Gets the surprisal of the critical word for every sentence. 
+
+    Args: 
+        model: the language model
+        tokenizer: the model's tokenizer
+        sentences(list of dict): from load_all()
+
+    Returns: 
+        list of dict: the same sentences but with a "surprisal" key
+    """
+    for s in sentences: 
+        surprisal = critical_surprisal(model, tokenizer, s["context"], s["critical"])
+        s["surprisal"] = surprisal
 
 def compute_effects(results):
     """
@@ -74,6 +90,11 @@ if __name__ == "__main__":
 
     sentences = load_all()
     print("total sentences:", len(sentences))
+    sentences = get_all_surprisals(model, tokenizer, sentences)
+    
+    # check: first 4 sentences should match the numbers from before (16.25, 12.52, 12.08, 12.33)
+    for s in sentences[:4]:
+        print(s["version"], round(s["surprisal"], 2), "|", s["context"], "|", s["critical"])
 
     # check - how many tokens is each critical word
     # for s in sentences:
@@ -86,7 +107,3 @@ if __name__ == "__main__":
     # ids = tokenizer("The woman brought")["input_ids"]
     # print("token ids:", ids)
     # print("each token:", [tokenizer.decode(i) for i in ids])
-    
-    for s in sentences[:4]:
-        surp = critical_surprisal(model, tokenizer, s["context"], s["critical"])
-        print(s["version"], round(surp, 2), "|", s["context"], "|", s["critical"])
