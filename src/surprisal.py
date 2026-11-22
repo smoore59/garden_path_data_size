@@ -29,6 +29,8 @@ def critical_surprisal(model, tokenizer, context, critical):
     # turn the critical word into token ids 
     critical_ids = tokenizer(" " + critical)["input_ids"]
 
+    print(context_ids)
+    print(critical_ids)
 
 def compute_effects(results):
     """
@@ -51,9 +53,10 @@ if __name__ == "__main__":
     print("total sentences:", len(sentences))
 
     # see what the tokenizer does
-    ids = tokenizer("The woman brought")["input_ids"]
-    print("token ids:", ids)
-    print("each token:", [tokenizer.decode(i) for i in ids])
+    # ids = tokenizer("The woman brought")["input_ids"]
+    # print("token ids:", ids)
+    # print("each token:", [tokenizer.decode(i) for i in ids])
     
     s = sentences[0]
+    print(s["context"], "|", s["critical"])
     critical_surprisal(model, tokenizer, s["context"], s["critical"])
