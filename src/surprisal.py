@@ -7,6 +7,8 @@ To-do:
 load the model, load sentences with load_all() from load_syntaxgym.py, get surprisal for each sentence, compute basic effects, save results
 """
 
+import math 
+import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from load_syntaxgym import load_all
 
@@ -29,8 +31,20 @@ def critical_surprisal(model, tokenizer, context, critical):
     # turn the critical word into token ids 
     critical_ids = tokenizer(" " + critical)["input_ids"]
 
-    print(context_ids)
-    print(critical_ids)
+    # create one input of a start token + the context + the critical word 
+    input_ids = [tokenizer.bos_token_id] + context_ids + critical_ids
+    input_tensor = torch.tensor([input_ids]) # the model needs a tensor not just a list 
+
+    # give the input to the model; don't track gradients 
+    with torch.no_grad(): 
+        output = model(input_tensor)
+    scores = output.logits[0]
+
+    # turn scores into log probabilities
+    log_probs = torch.log_softmax(scores, dim = -1)
+
+    start = 1 + len(context_ids) # position of the critical token 
+
 
 def compute_effects(results):
     """
@@ -52,11 +66,18 @@ if __name__ == "__main__":
     sentences = load_all()
     print("total sentences:", len(sentences))
 
+    # check - how many tokens is each critical word
+    for s in sentences:
+        ids = tokenizer(" " + s["critical"])["input_ids"]
+        if len(ids) > 1: 
+            print(s["suite"], s["item"], s["version"], s["critical"], "->", len(ids), "tokens")
+    print("done checking")
+
     # see what the tokenizer does
     # ids = tokenizer("The woman brought")["input_ids"]
     # print("token ids:", ids)
     # print("each token:", [tokenizer.decode(i) for i in ids])
     
-    s = sentences[0]
-    print(s["context"], "|", s["critical"])
-    critical_surprisal(model, tokenizer, s["context"], s["critical"])
+    # s = sentences[0]
+    # print(s["context"], "|", s["critical"])
+    # critical_surprisal(model, tokenizer, s["context"], s["critical"])
