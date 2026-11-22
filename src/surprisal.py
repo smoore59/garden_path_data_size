@@ -108,7 +108,7 @@ def compute_effects(results):
         })
     return effects
 
-def save_effects(effecys, out_file): 
+def save_effects(effects, out_file): 
     """
     Saves the item results to a CSV file. 
 
