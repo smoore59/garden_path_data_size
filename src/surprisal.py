@@ -106,7 +106,7 @@ def compute_effects(results):
             "basic_effect": basic, 
             "interaction": interaction,
         })
-        return effects
+    return effects
 
 def save_effects(effecys, out_file): 
     """
