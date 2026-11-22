@@ -41,10 +41,19 @@ def critical_surprisal(model, tokenizer, context, critical):
     scores = output.logits[0]
 
     # turn scores into log probabilities
-    log_probs = torch.log_softmax(scores, dim = -1)
+    log_probs = torch.log_softmax(scores, dim=-1)
 
-    start = 1 + len(context_ids) # position of the critical token 
+    start = 1 + len(context_ids) # position of the first critical token (1 for the start token)
+    total = 0.0
+    for i in range(len(critical_ids)): # usually just 1 token, but some examples have 2 
+        position = start + i 
+        token = critical_ids[i]
+        # the guess for the position comes from the position right before it
+        total = total + log_probs[position - 1, token].item()
 
+    # convert to bits so can do -log2 P(critical word | words before it)
+    surprisal = -total / math.log(2)
+    return surprisal 
 
 def compute_effects(results):
     """
@@ -67,17 +76,17 @@ if __name__ == "__main__":
     print("total sentences:", len(sentences))
 
     # check - how many tokens is each critical word
-    for s in sentences:
-        ids = tokenizer(" " + s["critical"])["input_ids"]
-        if len(ids) > 1: 
-            print(s["suite"], s["item"], s["version"], s["critical"], "->", len(ids), "tokens")
-    print("done checking")
+    # for s in sentences:
+        # ids = tokenizer(" " + s["critical"])["input_ids"]
+        # if len(ids) > 1: 
+            # print(s["suite"], s["item"], s["version"], s["critical"], "->", len(ids), "tokens")
+    # print("done checking")
 
     # see what the tokenizer does
     # ids = tokenizer("The woman brought")["input_ids"]
     # print("token ids:", ids)
     # print("each token:", [tokenizer.decode(i) for i in ids])
     
-    # s = sentences[0]
-    # print(s["context"], "|", s["critical"])
-    # critical_surprisal(model, tokenizer, s["context"], s["critical"])
+    s = sentences[0]
+    print(s["context"], "|", s["critical"])
+    print(critical_surprisal(model, tokenizer, s["context"], s["critical"]))
