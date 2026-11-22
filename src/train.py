@@ -35,9 +35,35 @@ def build_model(tokenizer):
     model = GPT2LMHeadModel(config)
     return model 
 
+def load_blocks(path, tokenizer): 
+    """
+    Turns a text file into training examples. 
+
+    Args: 
+        path (str): text file
+        tokenizer: the GPT-2 tokenizer
+
+    Returns: 
+        list of dict: one dict per block, with "input_ids" and "labels" 
+    """
+    # read the whole file as one string
+    with open(path) as file: 
+        text = file.read()
+
+    # turn the text into one long list of token ids
+    ids = tokenizer(text)["input_ids"]
+
+    # cut the list into blocks of 128 token ids
+    blocks = []
+    for start in range(0, len(ids) - BLOCK_SIZE + 1, BLOCK_SIZE):
+        block = torch.tensor(ids[start:start + BLOCK_SIZE])
+        blocks.append({"input_ids": block, "labels": block})
+
+    print(path, ":", len(ids), "tokens ->", len(blocks), "blocks")
+    return blocks
+
+
 if __name__ == "__main__":
     tokenizer = AutoTokenizer.from_pretrained("gpt2")
-    set_seed(1)                       # seed decides the model's random starting weights
-    model = build_model(tokenizer)
-    print("parameters:", model.num_parameters())
-
+    dev_blocks = load_blocks("data/dev_small.txt", tokenizer)
+    print("first block as text:", tokenizer.decode(dev_blocks[0]["input_ids"]))
