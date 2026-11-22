@@ -87,6 +87,6 @@ if __name__ == "__main__":
     # print("token ids:", ids)
     # print("each token:", [tokenizer.decode(i) for i in ids])
     
-    s = sentences[0]
-    print(s["context"], "|", s["critical"])
-    print(critical_surprisal(model, tokenizer, s["context"], s["critical"]))
+    for s in sentences[:4]:
+        surp = critical_surprisal(model, tokenizer, s["context"], s["critical"])
+        print(s["version"], round(surp, 2), "|", s["context"], "|", s["critical"])
