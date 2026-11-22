@@ -2,9 +2,6 @@
 Gets the surprisal of the critical word for every SyntaxGym sentence. 
 
 surprisal = -log2 P(critical word | words before it) 
-
-To-do: 
-load the model, load sentences with load_all() from load_syntaxgym.py, get surprisal for each sentence, compute basic effects, save results
 """
 
 import csv
