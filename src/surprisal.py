@@ -102,7 +102,7 @@ def compute_effects(results):
         effects.append({
             "suite": suite, 
             "item": item, 
-            "A": v["A"], "B": v["B"], v["C"], v["D"], 
+            "A": v["A"], "B": v["B"], "C": v["C"], "D": v["D"], 
             "basic_effect": basic, 
             "interaction": interaction,
         })
