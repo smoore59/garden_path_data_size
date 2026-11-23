@@ -26,9 +26,37 @@ def read_results(path):
             row["basic_effect"] = float(row["basic_effect"])
             row["interaction"] =  float(row["interaction"])
             rows.append(row)
-        return rows
+    return rows
+
+def summarize(rows): 
+    """
+    For each suite, prints the average basic effect and interaction, 
+    and a one-sided t-test of whether each is above zero. 
+
+    Args:
+        rows (list of dict): from read_results() 
+    """
+    for suite in ["mvrr", "mvrr_mod", "npz_ambig", "npz_ambig_mod"]:
+        # keep only the items for this suite
+        suite_rows = []
+        for r in rows: 
+            if r["suite"] == suite: 
+                suite_rows.append(r)
+
+        for measure in ["basic_effect", "interaction"]:
+            values = []
+            for r in suite_rows:
+                values.append(r[measure])
+            mean = sum(values) / len(values)
+
+            # one-sided t-test  
+            # want to know if the average is greater than 0, not from random chance
+            result = stats.ttest_1samp(values, 0, alternative="greater")
+
+            print(suite, measure, "mean:", round(mean, 2), "p:", round(result.pvalue, 4))
 
 if __name__ == "__main__":
-    rows = read_results("results/gpt2.csv")
-    print(len(rows), "items")
-    print(rows[0])
+    for path in sys.argv[1:]:
+        print(path, "==")
+        rows = read_results(path)
+        summarize(rows)
