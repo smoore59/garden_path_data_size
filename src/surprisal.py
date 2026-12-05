@@ -125,8 +125,8 @@ if __name__ == "__main__":
     out_file = sys.argv[2]
 
     # load the model and its tokenizer    
-    tokenizer = AutoTokenizer.from_pretrained("gpt2")
-    model = AutoModelForCausalLM.from_pretrained("gpt2")
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    model = AutoModelForCausalLM.from_pretrained(model_name)
 
     # load the SyntaxGym sentences
     sentences = load_all()
