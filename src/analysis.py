@@ -74,9 +74,9 @@ def average_seeds(paths):
             key = (row["suite"], row["item"])
 
             if key not in collected: 
-                collected[key] = {"basic_effect" : [], "interaction_effect": []}
+                collected[key] = {"basic_effect" : [], "interaction": []}
             collected[key]["basic_effect"].append(row["basic_effect"])
-            collected[key]["interaction_effect"].append(row["interaction_effect"])
+            collected[key]["interaction"].append(row["interaction"])
 
     # average them (3 seeds per model)
     averaged = []
@@ -85,7 +85,7 @@ def average_seeds(paths):
         suite, item = key 
 
         basic = collected[key]["basic_effect"]
-        interaction = collected[key]["interaction_effect"]
+        interaction = collected[key]["interaction"]
 
         averaged.append({
             "suite": suite, 
@@ -148,10 +148,9 @@ if __name__ == "__main__":
     # sanity check
     print("\n== GPT-2 (sanity check) ==")
     summarize(read_results("results/gpt2.csv"))
-    
+
     # 2. is the bigger size's effect larger? (paired t-test)
     print("\n== 10M vs 1M ==")
     compare_sizes(averages["1M"], averages["10M"])
     print("\n== 1M vs untrained ==")
     compare_sizes(averages["untrained"], averages["1M"])
-   
