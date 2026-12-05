@@ -123,7 +123,7 @@ def compare_sizes(smaller, bigger):
                     big_values.append(big_row[measure])
 
         # on average, how much bigger is the effect in the bigger model 
-        mean_diff = (sum(big_values) + sum(small_values)) / len(small_values)
+        mean_diff = (sum(big_values) - sum(small_values)) / len(small_values)
 
         # paired t-test, one-sided: is bigger > smaller when comparing each item to itself
         result = stats.ttest_rel(big_values, small_values, alternative="greater")
