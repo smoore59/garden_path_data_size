@@ -141,7 +141,7 @@ if __name__ == "__main__":
     # 1. is each size's effect above zero?
     averages = {}
     for size in sizes: 
-        averages[size] = average_seeds[sizes[size]]
+        averages[size] = average_seeds(sizes[size])
         print("\n==", size, "(averaged over 3 seeds) ==")
         summarize(averages[size])
 
