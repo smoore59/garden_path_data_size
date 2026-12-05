@@ -131,4 +131,27 @@ def compare_sizes(smaller, bigger):
         print(suite, measure, "difference: ", round(mean_diff, 4), "p: ", round(result.pvalue, 4))
 
 if __name__ == "__main__":
+    # the 3 seed files for each data size
+    sizes = {
+        "untrained": ["results/untrained_seed1.csv", "results/untrained_seed2.csv", "results/untrained_seed3.csv"],
+        "1M": ["results/1M_seed1.csv", "results/1M_seed2.csv", "results/1M_seed3.csv"],
+        "10M": ["results/10M_seed1.csv", "results/10M_seed2.csv", "results/10M_seed3.csv"],         
+    }
+
+    # 1. is each size's effect above zero?
+    averages = {}
+    for size in sizes: 
+        averages[size] = average_seeds[sizes[size]]
+        print("\n==", size, "(averaged over 3 seeds) ==")
+        summarize(averages[size])
+
+    # sanity check
+    print("\n== GPT-2 (sanity check) ==")
+    summarize(read_results("results/gpt2.csv"))
+    
+    # 2. is the bigger size's effect larger? (paired t-test)
+    print("\n== 10M vs 1M ==")
+    compare_sizes(averages["1M"], averages["10M"])
+    print("\n== 1M vs untrained ==")
+    compare_sizes(averages["untrained"], averages["1M"])
    
