@@ -6,7 +6,6 @@ Output: for each suite, the average basic effect and interaction, and a one-side
 """
 
 import csv
-import sys
 from scipy import stats 
 
 def read_results(path): 
